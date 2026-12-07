@@ -52,7 +52,10 @@
   .btn.wa{background:#1fae5b;border-color:#1fae5b;color:#04230f;font-weight:700;flex:1 1 220px;max-width:340px;justify-content:center;font-size:16px}
   .btn[hidden]{display:none}
 
-  #load{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;pointer-events:none}
+  #load{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;width:min(560px,86vw);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+  #load img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+  #load img:not([src]){display:none}
+  #load span{padding:2px 8px 4px;text-align:center}
   #load[hidden]{display:none}
   #gal{position:fixed;inset:0;background:rgba(5,8,12,.94);display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:12px;touch-action:manipulation}
   #gal[hidden]{display:none}
@@ -83,7 +86,7 @@
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796637461" charset="utf-8"></script>
+<script src="config.js?v=1796638255" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -112,7 +115,7 @@
   </div>
 </footer>
 
-<div id="load">Загружаю 3D…</div>
+<div id="load"><img id="ph" alt=""><span id="loadT">Загружаю 3D…</span></div>
 <div id="gal" hidden>
   <div class="bar"><b id="galCap"></b><button class="btn" id="galX">Закрыть</button></div>
   <div class="box"><img id="galImg" alt=""></div>
@@ -158,7 +161,7 @@ const dims = m => { const r = m.size.match(/([\d,]+)\s*×\s*([\d,]+)/); return r
 
 
 const renderer = new THREE.WebGLRenderer({canvas:$('gl'), antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
@@ -168,7 +171,7 @@ scene.fog = new THREE.Fog(0xdfe6ea, 45, 150);
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 1200);
 scene.add(new THREE.HemisphereLight(0xcfe0f5, 0x8a7f72, .58));
 const sun = new THREE.DirectionalLight(0xffe8c6, 3.2); sun.position.set(-13, 13, 9); sun.castShadow = true;
-sun.shadow.mapSize.setScalar(innerWidth > 900 && renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048);
+sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048);
 Object.assign(sun.shadow.camera, {left:-26, right:26, top:20, bottom:-20, near:1, far:60}); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
 scene.add(sun);
 for (const [c, i, p] of [[0xcfdcff, .95, V(8, 9, -14)], [0xffdfc0, .42, V(16, 6, 3)], [0xcfdcff, .36, V(-16, 6, -3)]]) { const l = new THREE.DirectionalLight(c, i); l.position.copy(p); scene.add(l); }
@@ -214,7 +217,7 @@ function populate(it) {
 let composer = null, slow = 0;
 function initAO() {
   const q = new URLSearchParams(location.search);
-  if (q.get('ao') === '0' || matchMedia('(pointer:coarse)').matches || innerWidth < 700) return;
+  if (q.get('ao') !== '1') return;   // затенение тяжёлое для встроенных видеокарт: включается только адресом ?ao=1
   try {
     const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(w * pr, h * pr, {type:THREE.HalfFloatType, samples:4}));
@@ -290,7 +293,7 @@ function load(it) {
     memo.set(it.m.id, it.chosen);
     populate(it); glow(it); it.state = 'ready'; applyParts(it); changed = true;
     if (it.m.id === centerModel().id) { fitCamera(); paintUi(); }
-  }).catch(e => { console.error(e); it.state = 'error'; if (it.m.id === centerModel().id) { $('load').hidden = false; $('load').textContent = T('Не удалось загрузить модель. Проверьте интернет и обновите страницу.'); } });
+  }).catch(e => { console.error(e); it.state = 'error'; if (it.m.id === centerModel().id) { $('load').hidden = false; $('loadT').textContent = T('Не удалось загрузить модель. Проверьте интернет и обновите страницу.'); } });
 }
 const glow = it => { for (const m of it.data.mats) if (m.userData.emi != null) m.emissiveIntensity = m.userData.emi * (night ? 1.7 : 1); };
 function applyParts(it) {
@@ -320,8 +323,20 @@ function layout() {
   const it = items.get(list[ci].id);
   if (it && it.data) city.place(new THREE.Box3(V(-it.data.w / 2, 0, -it.data.d / 2), V(it.data.w / 2, it.data.h, it.data.d / 2)));
 }
+let wantTimer = 0;
 function wantLoaded() {
-  for (const o of [0, 1, -1, 2, -2, 3, -3]) { if (list.length > 1 || o === 0) load(itemFor(list[wrapN(tIdx + o)])); }
+  clearTimeout(wantTimer);
+  const first = itemFor(list[wrapN(tIdx)]); load(first);
+  if (list.length < 2) return;
+  const near = innerWidth < 700 ? [1, -1, 2, -2] : [1, -1, 2, -2, 3, -3];
+  let waitFor = first;
+  const next = () => {
+    if (waitFor.state === 'loading') { wantTimer = setTimeout(next, 120); return; }
+    const o = near.shift(); if (o === undefined) return;
+    waitFor = itemFor(list[wrapN(tIdx + o)]); load(waitFor);
+    wantTimer = setTimeout(next, 120);
+  };
+  wantTimer = setTimeout(next, 200);
 }
 
 
@@ -413,7 +428,7 @@ function bits(it) {
   ['pano', ...ORDER].forEach((k, i) => { if (set.has(k)) n |= 1n << BigInt(i); });
   return n.toString(36);
 }
-function link() { const m = centerModel(); return `${location.origin}${location.pathname}${langQ}#m=${m.id}&v=${bits(items.get(m.id))}&sec=${section}`; }
+function link() { const m = centerModel(); return `${location.origin}${location.pathname}${langQ}#m=${m.id}${items.get(m.id) && items.get(m.id).chosen ? '&v=' + bits(items.get(m.id)) : ''}&sec=${section}`; }
 const keepHash = () => history.replaceState(null, '', location.pathname + location.search + '#' + link().split('#')[1]);
 function paintTabs() {
   const box = $('tabs'); box.textContent = '';
@@ -441,7 +456,8 @@ function paintUi() {
   const ph = PHOTOS[m.id]; $('bPhoto').hidden = !ph; if (ph) $('bPhoto').textContent = T(ph.similar ? 'Фото похожей построенной остановки' : 'Фото построенной остановки');
   $('aCtor').href = `konstruktor.html#m=${m.id}&v=${bits(it)}`;
   $('load').hidden = !!(it && it.state === 'ready');
-  if (it && it.state !== 'ready' && it.state !== 'error') $('load').textContent = T('Загружаю 3D…');
+  if (!it || it.state !== 'ready') $('ph').src = `pictures/${m.id}.jpg`;
+  if (it && it.state !== 'ready' && it.state !== 'error') $('loadT').textContent = T('Загружаю 3D…');
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.s === section);
   keepHash(); fitCamera();
 }
