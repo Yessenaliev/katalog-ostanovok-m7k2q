@@ -83,7 +83,7 @@
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js" charset="utf-8"></script>
+<script src="config.js?v=1796637461" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -142,7 +142,7 @@ const langQ = LANG === 'kk' ? '?lang=kk' : '';
 
 
 async function readCatalog() {
-  const src = await (await fetch('dannye.txt')).text();
+  const src = await (await fetch('dannye.txt', {cache: 'no-cache'})).text();
   return new Function('V', src + '\nreturn {LABEL, GROUPS, MODELS};')(V);
 }
 let LABEL, GROUPS, MODELS;
