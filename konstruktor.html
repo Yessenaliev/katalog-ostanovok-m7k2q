@@ -307,6 +307,7 @@ a.btn.quiet{background:none;border-color:transparent;color:var(--muted);text-dec
       <button data-filter="warm" aria-pressed="false">Тёплые</button>
       <button data-filter="open" aria-pressed="false">Открытые</button>
       <button data-tab="usn" aria-pressed="false">Типовые по УСН РК</button>
+      <button data-tab="smart" aria-pressed="false"><span>★ Умная остановка</span> <em>новое</em></button>
     </div>
     <div id="cards"></div>
   </nav>
@@ -351,8 +352,37 @@ a.btn.quiet{background:none;border-color:transparent;color:var(--muted);text-dec
     </div>
   </aside>
 </div>
-<div id="bar"><span class="links" data-links></span><a class="btn quiet phoneonly" href="index.html" data-all>Все остановки</a><a class="btn quiet" href="#how">Как заказать ↓</a></div>
+<div id="bar"><span class="links" data-links></span><a class="btn quiet phoneonly" href="index.html" data-all>Все остановки</a><a class="btn quiet smartonly" href="#smartinfo">Что умеет ↓</a><a class="btn quiet" href="#how">Как заказать ↓</a></div>
 </div>
+
+<section id="smartinfo" class="smartonly">
+  <p class="badge">★ Новое решение · концепция</p>
+  <h2>Умная остановка</h2>
+  <p>Всесезонный павильон 10 × 2,5 м: открытая зона ожидания и закрытая климат-зона с автоматическими дверями. Связь и интернет: QMobile.</p>
+  <ol class="feat">
+    <li><b>Отопление зимой</b>ИК-обогреватели под потолком и подогрев скамеек. Включаются автоматически ниже +5 °C.</li>
+    <li><b>Кондиционирование летом</b>Инверторная сплит-система в климат-зоне, выше +26 °C, с датчиком присутствия.</li>
+    <li><b>Бесплатный Wi-Fi</b>Точка доступа Wi-Fi 6 на канале связи QMobile, вход по номеру телефона и SMS-коду.</li>
+    <li><b>Расписание и прибытие</b>Экраны снаружи и внутри: маршруты и время прибытия по GPS транспорта, озвучка по кнопке.</li>
+    <li><b>Зарядка устройств</b>USB-A и USB-C в стойке и подлокотниках скамеек, беспроводная Qi-площадка.</li>
+    <li><b>Видеонаблюдение и аналитика</b>IP-камеры в обеих зонах и на кровле, кнопка SOS, трансляция в ситуационный центр полиции или акимата.</li>
+  </ol>
+  <div class="chips"><span>Драка и агрессия</span><span>Падение человека</span><span>Оставленный предмет</span><span>Вандализм</span><span>Скопление людей</span><span>Подсчёт пассажиропотока</span><span>Распознавание госномеров</span></div>
+  <p>Каркас: оцинкованная сталь. Остекление: закалённое стекло. Питание: 220 / 380 В, мощность уточняется. Управление: датчики и диспетчер. Подключение к данным транспорта и ситуационному центру согласуется в проекте.</p>
+  <h3>Как это будет выглядеть</h3>
+  <div class="renders">
+    <figure><a href="pictures/smart-r-day.jpg" target="_blank"><img src="pictures/smart-r-day.jpg" alt="Умная остановка днём" loading="lazy"></a><figcaption>День</figcaption></figure>
+    <figure><a href="pictures/smart-r-evening.jpg" target="_blank"><img src="pictures/smart-r-evening.jpg" alt="Умная остановка вечером" loading="lazy"></a><figcaption>Вечер</figcaption></figure>
+    <figure><a href="pictures/smart-r-winter.jpg" target="_blank"><img src="pictures/smart-r-winter.jpg" alt="Умная остановка зимой" loading="lazy"></a><figcaption>Зима</figcaption></figure>
+    <figure><a href="pictures/smart-r-inside.jpg" target="_blank"><img src="pictures/smart-r-inside.jpg" alt="Внутри климат-зоны" loading="lazy"></a><figcaption>Внутри климат-зоны</figcaption></figure>
+  </div>
+  <p>Визуализации по концепции. Это не чертёж и не расчёт.</p>
+  <h3>Экран на остановке</h3>
+  <img src="pictures/smart-screen.jpg" alt="Пример экрана: маршруты, время прибытия, Wi-Fi, климат и зарядка" loading="lazy">
+  <h3>Общий вид</h3>
+  <img src="pictures/smart-concept.jpg" alt="Умная остановка: вид с дороги и шесть функций" loading="lazy">
+  <div class="links"><a class="btn wa" data-smartwa target="_blank" rel="noopener">Обсудить умную остановку в WhatsApp</a></div>
+</section>
 
 <section id="how">
   <h2>Как заказать остановку</h2>
@@ -411,12 +441,14 @@ const LABEL = {
   benches:'Скамьи в тёплом зале', routes:'Схема маршрутов в зале', heaters:'Обогреватели', convectors:'Конвекторы',
   ac:'Кондиционер', sockets:'Зарядка USB', shop:'Цветы в витрине', counter:'Прилавок с кассой', shelves:'Стеллажи для товара', fridge:'Холодильники',
   tables:'Столы и стулья', wc:'Санузел', bench_out:'Лавка под навесом', map_out:'Схема под навесом', board:'Табло прибытия', cctv:'Камеры наблюдения',
-  wifi:'Wi-Fi', screen:'Экраны расписания и прибытия', sos:'Тревожная кнопка SOS', lights:'Освещение и подсветка', bins:'Урна', planters:'Клумбы', pole:'Указатель с номерами маршрутов', access:'Озвучка по кнопке и тактильная разметка (предложение)'
+  wifi:'Wi-Fi', screen:'Экраны расписания и прибытия', sos:'Тревожная кнопка SOS', lights:'Освещение и подсветка', bins:'Урна', planters:'Клумбы', pole:'Указатель с номерами маршрутов', access:'Озвучка по кнопке и тактильная разметка (предложение)',
+  firstaid:'Аптечка и место для дефибриллятора', cafe:'Мини-кафе с окном выдачи', terminal:'Терминал оплаты и справок', water:'Питьевая вода', solar:'Солнечные панели на крыше', bikes:'Велопарковка'
 };
 const GROUPS = [
   ['Внутри', ['shop','counter','tables','shelves','fridge','wc','benches','routes','heaters','convectors','ac']],
   ['Техника', ['screen','board','cctv','wifi','sockets','sos']],
-  ['Навес и улица', ['bench_out','map_out','lights','planters','pole','bins','access']]
+  ['Навес и улица', ['bench_out','map_out','lights','planters','pole','bins','access']],
+  ['Для города (предложение)', ['firstaid','cafe','terminal','water','solar','bikes']]
 ];
 
 const MODELS = [
@@ -472,6 +504,8 @@ const MODELS = [
   {id:'usn-20', type:'usn', name:'УСН № 20: сварная на опорной раме, 3,2 м', size:'3,2 × 1,921 м, высота 2,0 м.', about:'Цельная сварная конструкция на опорной раме, стенки из окрашенного листа, деревянная скамья. Масса по сборнику 412 кг.', labels:{bench_out:'Скамья деревянная'}},
   {id:'usn-22', type:'usn', name:'УСН № 22: со стеклом и широкой скамьёй, 3,56 м', size:'3,56 × 1,66 м, высота 2,255 м.', about:'Стенки из калёного стекла, деревянная обрешётка крыши, деревянная скамья. Масса по сборнику 376 кг.', labels:{bench_out:'Скамья деревянная'}},
   {id:'usn-23', type:'usn', name:'УСН № 23: с двумя лайтбоксами и широкой скамьёй, 3,2 м', size:'3,213 × 1,2 м, высота 2,0 м.', about:'Стенки и лайтбоксы из калёного стекла, деревянная скамья. Масса по сборнику 567 кг.', labels:{bench_out:'Скамья деревянная', map_out:'Лайтбокс со схемой'}},
+  {id:'smart', type:'smart', name:'Умная остановка', size:'10 × 2,5 м: открытая зона и климат-зона.', about:'★ Новое решение: климат-зона и онлайн-сервисы.', inside:[V(4.6,1.65,.55), V(0,1.15,-.75)], labels:{heaters:'ИК-обогреватели и подогрев скамеек', ac:'Кондиционер (летний режим)', cctv:'IP-камеры и видеоаналитика', sockets:'Зарядка USB-A, USB-C и Qi', wifi:'Бесплатный Wi-Fi', benches:'Скамьи в климат-зоне'}},
+  {id:'smart-plus', type:'smart', name:'Умная остановка+ (предложение)', size:'12 × 3 м: открытая зона, тёплый зал и мини-кафе.', about:'★ Предложение для города: тёплый зал, Wi-Fi, зарядка, аптечка, кафе, терминал, вода, солнечные панели. Показ идеи, не проект.', inside:[V(2.6,1.65,.6), V(-1.8,1.2,-.5)], labels:{heaters:'ИК-обогреватели под потолком', ac:'Кондиционер (летний режим)', cctv:'IP-камеры', sockets:'Зарядка USB и Qi', wifi:'Бесплатный Wi-Fi', benches:'Скамьи в тёплом зале', bench_out:'Лавка под навесом', screen:'Информация о прибытии'}}
 ];
 const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
 
@@ -898,6 +932,7 @@ function links(box) {
   add('Сайт', SITE.website, 'quiet');
 }
 document.querySelectorAll('[data-links]').forEach(links);
+document.querySelector('[data-smartwa]').href = waUrl(T('Здравствуйте! Интересует проект «Умная остановка» из 3D-каталога.'));
 document.querySelector('[data-company]').textContent = SITE.company;
 $('where').textContent = [SITE.company, T(SITE.address), T(SITE.hours), SITE.email].filter(Boolean).join(' · ');
 

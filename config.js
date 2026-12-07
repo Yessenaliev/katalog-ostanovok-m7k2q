@@ -70,4 +70,6 @@ window.STD = {
   'usn-20':        ['bench_out'],
   'usn-22':        ['bench_out'],
   'usn-23':        ['bench_out','map_out'],
+  'smart':         ['screen','sos','benches','bench_out','sockets','heaters','ac','wifi','cctv','lights'],
+  'smart-plus':    ['screen','sos','benches','bench_out','sockets','heaters','ac','wifi','cctv','lights','firstaid','cafe','terminal','water','solar','bikes','planters','bins']
 };
