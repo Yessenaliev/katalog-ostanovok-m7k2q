@@ -293,7 +293,7 @@ a.btn.quiet{background:none;border-color:transparent;color:var(--muted);text-dec
 #lang{display:none!important}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('load').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796638255" charset="utf-8"></script>
+<script src="config.js?v=1796638630" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -544,7 +544,10 @@ let style = defaults();
 
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+const SHARP = Math.min(devicePixelRatio, 1.5), FAST = Math.min(SHARP, 1);
+const ratio = r => { if (renderer.getPixelRatio() !== r) renderer.setPixelRatio(r); };
+renderer.setPixelRatio(SHARP);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .86;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
@@ -566,7 +569,7 @@ scene.fog = new THREE.Fog(0xdfe6ea, 45, 150);
 
 scene.add(new THREE.HemisphereLight(0xdbe9ff, 0x77706a, .85));
 const sun = new THREE.DirectionalLight(0xfff0da, 2.0); sun.position.set(-9, 15, 12); sun.castShadow = true;
-sun.shadow.mapSize.setScalar(innerWidth > 900 && renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048); Object.assign(sun.shadow.camera, {left:-14, right:14, top:14, bottom:-14, near:1, far:50}); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; scene.add(sun);
+sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048); Object.assign(sun.shadow.camera, {left:-14, right:14, top:14, bottom:-14, near:1, far:50}); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; scene.add(sun);
 
 for (const [c, i, p] of [[0xcfdcff, 1.5, V(8, 9, -14)], [0xffdfc0, .8, V(16, 6, 3)], [0xcfdcff, .6, V(-16, 6, -3)]]) { const l = new THREE.DirectionalLight(c, i); l.position.copy(p); scene.add(l); }
 
@@ -1046,7 +1049,7 @@ function frame(dt) {
   for (const [k, a] of anims) { a.t += dt; const p = Math.min(1, a.t / .45); a.o.position.y = .9 * Math.pow(1 - p, 3); if (p >= 1) anims.delete(k); invalidate(); }
   if (controls.autoRotate) invalidate();
   controls.update(dt);
-  if (dirty > 0) { dirty--; if (city.isOn()) city.update(camera, controls.target); sizes.update(camera, view, stage.clientHeight); renderer.render(scene, camera); }
+  if (dirty > 0) { dirty--; ratio(dirty > 0 ? FAST : SHARP); if (city.isOn()) city.update(camera, controls.target); sizes.update(camera, view, stage.clientHeight); renderer.render(scene, camera); }
 }
 renderer.setAnimationLoop(() => frame(Math.min(clock.getDelta(), .05)));
 

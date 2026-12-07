@@ -86,7 +86,7 @@
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796638255" charset="utf-8"></script>
+<script src="config.js?v=1796638630" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -161,7 +161,10 @@ const dims = m => { const r = m.size.match(/([\d,]+)\s*×\s*([\d,]+)/); return r
 
 
 const renderer = new THREE.WebGLRenderer({canvas:$('gl'), antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+
+const SHARP = Math.min(devicePixelRatio, 1.5), FAST = Math.min(SHARP, 1);
+const ratio = r => { if (renderer.getPixelRatio() !== r) renderer.setPixelRatio(r); };
+renderer.setPixelRatio(SHARP);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
@@ -487,7 +490,7 @@ $('bAll').onclick = openGrid; $('gridX').onclick = () => { $('grid').hidden = tr
 function select(delta) { if (list.length < 2) return; tIdx = Math.round(cur) + delta; settle(); }
 function settle() {
   for (const it of items.values()) applyParts(it);
-  azT = AZ0; pitchT = noRoof ? .85 : PITCH0; azVel = 0; auto = true; autoUntil = time + 5;
+  azT = AZ0; pitchT = noRoof ? .85 : PITCH0; azVel = 0; auto = false;
   wantLoaded(); paintUi(); if (night) setNight(true); changed = true;
 }
 function setSection(s, keepId) {
@@ -559,7 +562,8 @@ $('galX').onclick = () => $('gal').hidden = true; $('galP').onclick = () => show
 
 
 const clock = new THREE.Clock();
-let frameCount = 0, time = 0;
+let frameCount = 0, time = 0, movedAt = 0;
+const draw = () => { layout(); const target = placeCamera(time); city.update(camera, target); if (composer) composer.render(); else renderer.render(scene, camera); };
 function frame(dt) {
   time += dt; if (auto && time < autoUntil) changed = true;
   for (const [k, a] of anims) { a.t += dt; const p = Math.min(1, a.t / .45); a.o.position.y = .9 * Math.pow(1 - p, 3); if (p >= 1) anims.delete(k); changed = true; }
@@ -570,7 +574,8 @@ function frame(dt) {
     if (Math.abs(pitchT - pitch) > .002) { pitch += (pitchT - pitch) * (1 - Math.exp(-dt * 4)); changed = true; }
   }
   if (Math.abs(dist - distT) > .01) { dist += (distT - dist) * (1 - Math.exp(-dt * 5)); changed = true; }
-  if (changed) { layout(); const target = placeCamera(time); city.update(camera, target); if (composer) composer.render(); else renderer.render(scene, camera); changed = false; frameCount++; }
+  if (changed) { ratio(FAST); movedAt = time; draw(); changed = false; frameCount++; }
+  else if (renderer.getPixelRatio() !== SHARP && time - movedAt > .25) { ratio(SHARP); draw(); }
 }
 let lastAt = performance.now();
 renderer.setAnimationLoop(() => {
