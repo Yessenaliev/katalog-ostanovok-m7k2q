@@ -8,7 +8,7 @@ window.SITE = {
   email: '1115571@mail.ru',
   address: 'Астана, ул. 101-ая, здание 51',
   hours: 'Пн–Пт 09:00–18:00, перерыв 13:00–14:00',
-  watermark: ''
+  watermark: '© Yess · черновик'
 };
 
 window.PHOTOS = {
