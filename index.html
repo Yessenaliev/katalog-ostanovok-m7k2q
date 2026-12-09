@@ -86,7 +86,7 @@
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796799391" charset="utf-8"></script>
+<script src="config.js?v=1796800056" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -369,7 +369,7 @@ function resize() {
   const c = $('mark'); c.width = w; c.height = h; c.style.width = w + 'px'; c.style.height = h + 'px';
   const g = c.getContext('2d'); g.clearRect(0, 0, w, h);
   if (SITE.watermark) { g.font = '600 17px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.5)'; g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2;
-    for (let y = 90, row = 0; y < h; y += 160, row++) for (let x = 20 + (row % 2) * 130; x < w; x += 260) { g.save(); g.translate(x, y); g.rotate(-.35); g.strokeText(SITE.watermark, 0, 0); g.fillText(SITE.watermark, 0, 0); g.restore(); } }
+    for (let y = 90, row = 0; y < h; y += 152, row++) for (let x = 20 + (row % 2) * 124; x < w; x += 248) { g.save(); g.translate(x, y); g.rotate(-.35); g.strokeText(SITE.watermark, 0, 0); g.fillText(SITE.watermark, 0, 0); g.restore(); } }
   changed = true;
 }
 addEventListener('resize', resize);
